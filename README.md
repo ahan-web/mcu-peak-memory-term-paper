@@ -1,5 +1,11 @@
 # Algorithms Term Paper: Peak Memory on MCUs (KNOU 2026)
 
-This paper, written in Korean, compares two approaches to reducing peak memory for neural network inference on microcontrollers: Liberis and Lane's Mem(X), which uses dynamic programming to reorder operators, and DORY, which splits tensors into tiles and moves them across the memory hierarchy. It recalculates examples to show how the execution order changes peak memory and discusses the limits of both approaches. It also proposes testing a combination in which the memory left for tiling is reduced by the size of intermediate buffers that are still alive.
+**One of ten valid execution orders reduced the calculated peak from 5,216 to 4,960 bytes.** In the seven-operator graph from Liberis and Lane, finishing the shorter branch first leaves a 256-byte result live when the longer branch starts. The other nine orders all peak at 5,216 bytes.
 
-- [Read the full paper (PDF)](paper.pdf)
+[Read the paper in Korean (PDF)](paper.pdf) · Tables 2–4 give the tensor sizes, live sets and all ten orders. The calculation assumes one byte per element. It does not measure an MCU’s SRAM use, execution time or energy.
+
+## How much space is left for a tile?
+
+Mem(X) uses dynamic programming to choose an execution order. DORY divides tensors into tiles and moves them through the memory hierarchy. The paper proposes testing how much room remains for tiles after accounting for intermediate buffers still in use. The combined approach remains untested here.
+
+A separate [host exercise on buffer lifetimes](https://github.com/ahan-web/hardware-aware-ai-design/blob/main/06-memory-evidence/README.md) uses synthetic records to show why two views of one allocation can inflate a sum of tensor sizes. Checking the actual peak on a device would also require observing allocations and releases during execution.
